@@ -51,3 +51,17 @@ async def employee_update(employee_id : int ,employee_detail : EmployeeUpdate)->
 
             return empolyee
     raise HTTPException(status_code=404, detail="Employee not found") 
+
+class CreateModel(BaseModel):
+    id: int
+    name: str
+    department: str
+    salary: int
+    experience: int
+@app.post('/craete-employee')
+async def create_employee(create_employee : CreateModel):
+    employees.append(create_employee.dict())
+    return {
+        'Code' : status.HTTP_201_CREATED,
+        'Message':'Employee Created',
+        'data' :create_employee}
