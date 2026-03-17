@@ -1,45 +1,53 @@
-from typing import Optional
-from fastapi import FastAPI, Header
+from fastapi import FastAPI, status
+from pydantic  import BaseModel
+from fastapi import HTTPException
+app= FastAPI()
+employees=[
+  { "id": 1, "name": "Ravi", "department": "HR", "salary": 30000, "experience": 2 },
+  { "id": 2, "name": "Meena", "department": "IT", "salary": 50000, "experience": 5 },
+  { "id": 3, "name": "Karthik", "department": "Finance", "salary": 45000, "experience": 4 },
+  { "id": 4, "name": "Suresh", "department": "IT", "salary": 60000, "experience": 6 },
+  { "id": 5, "name": "Anitha", "department": "HR", "salary": 35000, "experience": 3 },
+  { "id": 6, "name": "Vikram", "department": "Finance", "salary": 48000, "experience": 5 },
+  { "id": 7, "name": "Divya", "department": "IT", "salary": 52000, "experience": 4 }
+]
+# get all employees
+@app.get('/employees')
+async def get_employees():
+    return employees
+
+@app.get('/employee/{employee_id}')
+async def get_employee(employee_id : int):
+    for employee in employees:
+        if employee['id']== employee_id:
+            return employee
+    
+    return {'code': status.HTTP_404_NOT_FOUND, 'message':'Employee Not Found'}
+
+@app.delete('/employee-delete/{employee_id}')
+async def employee_delete(employee_id : int):
+     for employee in employees:
+        if employee['id']== employee_id:
+             employees.remove(employee)
+             return{'Code' : status.HTTP_200_OK, 'Message' : 'Employee delete Successfully'}
+        
+     return {'code': status.HTTP_404_NOT_FOUND, 'message':'Employee Not Found'}
+
 from pydantic import BaseModel
 
-app= FastAPI()
+class EmployeeUpdate(BaseModel):
+    name: str
+    department: str
+    salary: int
+    experience: int
+@app.patch('/employee-update/{employee_id}')
+async def employee_update(employee_id : int ,employee_detail : EmployeeUpdate)->dict:
+    for empolyee in employees:
+        if empolyee['id']== employee_id:
+            empolyee['name']= employee_detail.name
+            empolyee['department']= employee_detail.department
+            empolyee['salary']= employee_detail.salary
+            empolyee['experience']= employee_detail.experience
 
-# '/hello'
-@app.get('/')
-async def read_root():
-    return {"messsage" : "Hello gopal"}
-
-
-# querry paramater
-@app.get('/geet')
-async def root_ref(name:str)->dict:
-    return {"massage" : f"hello {name}"}
-
-# optional query parameter
-
-@app.get('/geer')
-async def optional_parms(name : Optional[str] = "User", age: int= 0)-> dict:
-	return {"massage" : f"Name {name}" , "age" : age} 
-
-class User(BaseModel):
-     name : str
-     age : int 
-     salary : float
-
-@app.post('/create_user')
-async def crete_user(user : User)->dict:
-     return {
-            "name" : user.name,
-            "age" : user.age,
-            "salary" : user.salary
-     }
-@app.get('/get_header')
-async def read_heaader(
-	accept : str = Header(None),
-	content_type : str = Header(None)
-):
-
-	request_header = {}
-	request_header['Accept']= accept
-	request_header['Content_type']= content_type
-	return request_header
+            return empolyee
+    raise HTTPException(status_code=404, detail="Employee not found") 
